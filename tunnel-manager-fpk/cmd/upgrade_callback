@@ -1,0 +1,17 @@
+#!/bin/bash
+
+### Called after upgrade -- restart the app with new binary
+
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
+}
+
+rm -f "${TRIM_PKGVAR}/.upgrading"
+
+log_msg "=== upgrade_callback: Starting upgraded Tunnel Manager ==="
+"${PKG_DIR}/cmd/main" start
+
+exit 0

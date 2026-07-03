@@ -1,0 +1,11 @@
+appname               = App.JiNian.dns-manager
+version               = 0.2.2
+display_name          = 穿透助手
+desc                  = 网络穿透与 DNS 管理工具，集成 Cloudflare Tunnel、腾讯云 DNSPod 和 EdgeOne，提供隧道管理、DNS 记录管理、加速域名管理等功能。
+arch                  = x86_64
+source                = thirdparty
+maintainer            = 纪年
+maintainer_url        =
+distributor           = 纪年
+desktop_uidir         = ui
+desktop_applaunchname = App.JiNian.dns-manager.Application

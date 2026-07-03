@@ -1,0 +1,12 @@
+[
+  {
+    "stepTitle": "欢迎使用穿透助手",
+    "items": [
+      {
+        "type": "tips",
+        "label": "穿透助手",
+        "helpText": "穿透助手是一款网络穿透与 DNS 管理工具，集成了 Cloudflare Tunnel、腾讯云 DNSPod 和 EdgeOne 服务。\n\n安装完成后，请点击应用图标打开管理界面，在「设置」页面配置 API 凭证后即可使用。\n\n默认监听端口：9080"
+      }
+    ]
+  }
+]

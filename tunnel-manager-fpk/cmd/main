@@ -1,0 +1,105 @@
+#!/bin/bash
+
+LOG_FILE="${TRIM_PKGVAR}/info.log"
+PID_FILE="${TRIM_PKGVAR}/tunnel-manager.pid"
+
+PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+APP_BIN="${PKG_DIR}/target/tunnel-manager"
+DATA_DIR="${TRIM_PKGVAR}"
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "${LOG_FILE}"
+}
+
+# --- Start ---
+start_process() {
+    if status; then
+        log_msg "Already running"
+        return 0
+    fi
+
+    log_msg "=== Tunnel Manager starting ==="
+    log_msg "PKG_DIR=${PKG_DIR}"
+    log_msg "APP_BIN=${APP_BIN}"
+    log_msg "DATA_DIR=${DATA_DIR}"
+    log_msg "TRIM_PKGVAR=${TRIM_PKGVAR}"
+
+    mkdir -p "${DATA_DIR}"
+
+    chmod +x "${APP_BIN}" 2>/dev/null
+
+    if [ ! -f "${APP_BIN}" ]; then
+        log_msg "FATAL: Binary not found at ${APP_BIN}"
+        log_msg "Contents of ${PKG_DIR}:"
+        ls -la "${PKG_DIR}/" >> "${LOG_FILE}" 2>&1
+        log_msg "Contents of ${PKG_DIR}/target/:"
+        ls -la "${PKG_DIR}/target/" >> "${LOG_FILE}" 2>&1
+        return 1
+    fi
+
+    if [ ! -x "${APP_BIN}" ]; then
+        log_msg "FATAL: Binary exists but not executable: ${APP_BIN}"
+        ls -la "${APP_BIN}" >> "${LOG_FILE}" 2>&1
+        return 1
+    fi
+
+    # 检查 web/dist 是否存在
+    WEB_DIR="${PKG_DIR}/target/web/dist"
+    if [ -d "${WEB_DIR}" ]; then
+        log_msg "Web UI found at ${WEB_DIR}"
+    else
+        log_msg "WARNING: Web UI not found at ${WEB_DIR}, API-only mode"
+    fi
+
+    log_msg "Starting tunnel-manager on port 9080..."
+    export TRIM_PKGVAR="${DATA_DIR}"
+    "${APP_BIN}" >> "${LOG_FILE}" 2>&1 &
+
+    local pid=$!
+    sleep 3
+
+    if kill -0 "${pid}" 2>/dev/null; then
+        printf "%s" "${pid}" > "${PID_FILE}"
+        log_msg "Tunnel Manager started OK (PID: ${pid}, port: 9080)"
+        return 0
+    else
+        log_msg "FATAL: Server exited immediately. Last 30 lines:"
+        tail -30 "${LOG_FILE}" >> "${LOG_FILE}" 2>&1
+        return 1
+    fi
+}
+
+# --- Stop ---
+stop_process() {
+    log_msg "Stopping Tunnel Manager..."
+    if [ -f "${PID_FILE}" ]; then
+        local pid=$(cat "${PID_FILE}")
+        kill "${pid}" 2>/dev/null
+        sleep 2
+        kill -0 "${pid}" 2>/dev/null && kill -9 "${pid}"
+        rm -f "${PID_FILE}"
+    fi
+    fuser -k 9080/tcp > /dev/null 2>&1
+    log_msg "Stopped"
+    return 0
+}
+
+# --- Status ---
+status() {
+    if [ -f "${PID_FILE}" ]; then
+        local pid=$(cat "${PID_FILE}")
+        if kill -0 "${pid}" 2>/dev/null; then
+            return 0
+        fi
+        rm -f "${PID_FILE}"
+    fi
+    return 1
+}
+
+case $1 in
+start)   start_process ;;
+stop)    stop_process ;;
+restart) stop_process; sleep 2; start_process ;;
+status)  if status; then exit 0; else exit 3; fi ;;
+*)       exit 1 ;;
+esac

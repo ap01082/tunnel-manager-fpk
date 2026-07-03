@@ -1,0 +1,53 @@
+# ===== 敏感数据 =====
+.env
+.env.*
+*.pem
+*.key
+
+# ===== 数据库（含 API 密钥等凭据，绝不能上传）=====
+*.db
+*.db-shm
+*.db-wal
+data/
+server/data/
+
+# ===== 编译产物 =====
+server/*.exe
+server/*.exe~
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ===== 前端构建 =====
+web/dist/
+web/node_modules/
+web/tsconfig.tsbuildinfo
+
+# ===== FPK 打包产物内的编译文件 =====
+tunnel-manager-fpk/app/tunnel-manager
+tunnel-manager-fpk/app/web/dist/
+*.fpk
+
+# ===== Go =====
+server_src/vendor/
+
+# ===== 临时文件 =====
+tmp/
+output/
+*.log
+*.bak
+*.tmp
+
+# ===== 系统 / IDE =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== QoderWork =====
+AGENTS.md
+CONTEXT.md

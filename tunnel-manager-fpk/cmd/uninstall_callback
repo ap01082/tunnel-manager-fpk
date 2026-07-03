@@ -1,0 +1,19 @@
+#!/bin/bash
+
+### Clean up ALL data files after uninstall.
+### IMPORTANT: Skip cleanup if this is an upgrade (not a real uninstall)
+
+DATA_DIR="${TRIM_PKGVAR}"
+
+if [ -f "${DATA_DIR}/.upgrading" ]; then
+    rm -f "${DATA_DIR}/.upgrading"
+    exit 0
+fi
+
+# 彻底清空数据目录下的所有内容
+if [ -d "${DATA_DIR}" ]; then
+    rm -rf "${DATA_DIR:?}/"*
+    rm -rf "${DATA_DIR}"/.[!.]*
+fi
+
+exit 0

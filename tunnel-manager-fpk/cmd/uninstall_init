@@ -1,0 +1,8 @@
+#!/bin/bash
+
+### Called before uninstall -- stop the app first
+
+PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+"${PKG_DIR}/cmd/main" stop
+
+exit 0

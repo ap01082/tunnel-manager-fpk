@@ -1,0 +1,12 @@
+#!/bin/bash
+
+### Called before upgrade -- stop the app first
+### IMPORTANT: Set an upgrade flag so uninstall_callback knows NOT to delete data
+
+PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+echo "1" > "${TRIM_PKGVAR}/.upgrading"
+
+"${PKG_DIR}/cmd/main" stop
+
+exit 0
